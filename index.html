@@ -1,6 +1,138 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><title>lv7.loc.cc</title></head>
-<body><h1>lv7.loc.cc</h1><p>Site under construction.</p></body>
-</html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DesktopHub · Windows 桌面灵动岛式图标面板</title>
+<meta name="description" content="DesktopHub：把 Windows 桌面上的全部图标收纳进屏幕顶部的胶囊岛，面板就是你的桌面入口。WPF / .NET 8 开发。">
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#12161f; --panel2:#171c28; --line:#232a3a;
+    --text:#e8ecf4; --muted:#9aa5b8; --accent:#5b8cff; --accent2:#8f6bff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  /* 顶部胶囊岛 */
+  .island-bar{display:flex;justify-content:center;padding:26px 0 6px}
+  .island{display:flex;align-items:center;gap:12px;background:#05070b;border:1px solid var(--line);
+    border-radius:999px;padding:10px 22px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .ball{width:26px;height:26px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 35% 35%,#ffe9a8,#ffc93c 55%,#f39c12);
+    animation:breathe 3s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .island .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+  .island .dot{width:4px;height:4px;border-radius:50%;background:var(--line)}
+  .island .app{font-size:14px;color:var(--text)}
+  header.hero{text-align:center;padding:56px 0 30px}
+  header.hero h1{font-size:52px;letter-spacing:1px;line-height:1.15}
+  header.hero h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  header.hero .tag{font-size:20px;color:var(--text);margin-top:14px}
+  header.hero .sub{color:var(--muted);max-width:640px;margin:14px auto 0}
+  .cta{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;font-size:15px;border:1px solid var(--line)}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none}
+  .btn.primary:hover{text-decoration:none;opacity:.92}
+  .btn.ghost{color:var(--text);background:var(--panel)}
+  .btn.ghost:hover{text-decoration:none;border-color:var(--accent)}
+  section{padding:38px 0}
+  h2{font-size:26px;margin-bottom:8px}
+  .sec-sub{color:var(--muted);margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card h3{font-size:17px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14.5px}
+  .card .ico{font-size:22px;display:block;margin-bottom:10px}
+  .stack{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:14px;color:var(--text)}
+  pre{background:#05070b;border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;overflow-x:auto;font-size:14px;line-height:1.8;color:#c9d4e8}
+  .note{color:var(--muted);font-size:14px;margin-top:14px}
+  footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;color:var(--muted);
+    font-size:13.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
 
+  <div class="island-bar">
+    <div class="island">
+      <span class="ball"></span>
+      <span class="app">DesktopHub</span>
+      <span class="dot"></span>
+      <span class="clock" id="clock">--:--</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1>Desktop<span class="grad">Hub</span></h1>
+    <p class="tag">Windows 桌面「灵动岛」式图标面板 Dock</p>
+    <p class="sub">把桌面上的全部图标收纳进屏幕顶部居中的胶囊岛——桌面干干净净，面板就是你的桌面入口。</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/JIAN-71/DesktopHub">GitHub 仓库</a>
+      <a class="btn ghost" href="#build">构建与运行</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>它能做什么</h2>
+    <p class="sec-sub">不移动、不修改你桌面上的任何文件，只是把入口收进一个岛里。</p>
+    <div class="grid">
+      <div class="card"><span class="ico">🗂️</span><h3>完整桌面扫描</h3>
+        <p>枚举 Shell 桌面命名空间，与资源管理器所见完全一致——公共桌面图标、「此电脑 / 回收站 / 控制面板」等系统图标一个不少。</p></div>
+      <div class="card"><span class="ico">💊</span><h3>胶囊窗（灵动岛）</h3>
+        <p>常驻屏幕顶部居中、跨屏跟随，显示当前时间与会呼吸、眨眼的表情球；悬停展开「最近打开」，点击展开完整面板，双击图标直接启动，鼠标离开自动收起。</p></div>
+      <div class="card"><span class="ico">🏷️</span><h3>分类分组</h3>
+        <p>内置应用程序 / 游戏 / 文件夹 / 网页快捷方式 / 系统 / 其他分组，还支持自定义关键字与目标路径规则。</p></div>
+      <div class="card"><span class="ico">🙈</span><h3>一键隐藏桌面图标</h3>
+        <p>调用系统「显示桌面图标」开关，立即生效、随时切回——截图、录屏、演示前一键清爽。</p></div>
+      <div class="card"><span class="ico">🔄</span><h3>自动刷新</h3>
+        <p>监听用户与公共桌面的文件变化，图标增删后面板自动更新，也可随时手动刷新。</p></div>
+      <div class="card"><span class="ico">🎨</span><h3>托盘与外观</h3>
+        <p>托盘常驻（重新扫描 / 隐藏图标 / 设置 / 退出），支持开机自启；主题三态（跟随系统 / 深色 / 浅色）、亚克力开关与不透明度滑杆，全部即时生效并自动保存。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>技术栈</h2>
+    <p class="sec-sub">WPF / .NET 8 桌面应用，分层架构（App → Core → Shell），配套 150+ 自动化测试。</p>
+    <div class="stack">
+      <span class="chip">WPF</span>
+      <span class="chip">.NET 8</span>
+      <span class="chip">C# 13</span>
+      <span class="chip">CommunityToolkit.Mvvm</span>
+      <span class="chip">Windows 10 / 11</span>
+    </div>
+  </section>
+
+  <section id="build">
+    <h2>构建与运行</h2>
+    <p class="sec-sub">目前通过源码构建运行，需要 Windows 10 / 11 + .NET 8 SDK。</p>
+    <pre>git clone https://github.com/JIAN-71/DesktopHub.git
+cd DesktopHub
+dotnet build DesktopHub.sln
+dotnet run --project src/DesktopHub.App</pre>
+    <p class="note">编译产物在 <code>src/DesktopHub.App/bin/Debug/net8.0-windows/DesktopHub.App.exe</code>，双击即可运行（单实例，重复启动不会多开）。完整设计文档见仓库内的 DesktopHub.md。</p>
+  </section>
+
+  <footer>
+    DesktopHub · 由 <a href="https://github.com/JIAN-71">JIAN-71</a> 开发 ·
+    表情球图标来自 aora-bot/emotion-ball（社区许可）·
+    本站由 GitHub Pages 托管
+  </footer>
+
+</div>
+<script>
+  function tick(){
+    var d=new Date();
+    var p=function(n){return (n<10?"0":"")+n};
+    document.getElementById("clock").textContent=p(d.getHours())+":"+p(d.getMinutes());
+  }
+  tick(); setInterval(tick,10000);
+</script>
+</body>
+</html>
